@@ -1,0 +1,359 @@
+.sahib-suggestion {
+    padding: 4px;
+}
+
+.sahib-suggestion-ref {
+    font-weight: bold;
+    font-size: 0.8em;
+    color: var(--text-muted);
+}
+
+.sahib-suggestion-text {
+    font-size: 1em;
+}
+
+.sahib-suggestion-arabic {
+    font-size: 18px;
+    text-align: right;
+    margin-bottom: 4px;
+}
+
+.sahib-back-button {
+    font-weight: bold;
+    color: var(--text-accent);
+    padding: 4px;
+    border-bottom: 1px solid var(--background-modifier-border);
+}
+
+/* Callout Styles */
+.callout[data-callout="quran"] {
+    --callout-color: 16, 185, 129;
+    /* Emerald 600 */
+    --callout-icon: book;
+    border-left: 4px solid rgb(var(--callout-color));
+    background-color: rgba(var(--callout-color), 0.05);
+}
+
+.callout[data-callout="quran"] .callout-title {
+    color: rgb(var(--callout-color));
+}
+
+.callout[data-callout="quran"] .callout-content p:nth-of-type(1) {
+    font-size: 23px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.callout[data-callout="quran"] .callout-content p:nth-of-type(2) {
+    font-size: 0.85em;
+    font-style: italic;
+    line-height: 1.3;
+    opacity: 0.6;
+    color: var(--text-muted);
+}
+
+/* Daily Modal Styles */
+.sahib-daily-modal {
+    max-width: 600px;
+    padding: 20px;
+}
+
+.sahib-daily-title {
+    text-align: center;
+    color: var(--text-accent);
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--background-modifier-border);
+    padding-bottom: 10px;
+}
+
+.sahib-daily-content {
+    background-color: var(--background-secondary);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+.sahib-ayah-arabic {
+    font-size: 26px;
+    text-align: right;
+    margin-bottom: 20px;
+    line-height: 1.8;
+    color: var(--text-normal);
+}
+
+.sahib-ayah-translation {
+    font-size: 18px;
+    margin-bottom: 16px;
+    color: var(--text-muted);
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.sahib-ayah-ref {
+    text-align: right;
+    font-weight: bold;
+    font-size: 0.9em;
+    color: var(--text-accent);
+}
+
+.sahib-daily-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.sahib-daily-buttons .setting-item {
+    border: none;
+    padding: 0;
+}
+
+/* Deeper Look Sidebar */
+.sahib-deeper-look {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.sahib-sidebar-list {
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.sahib-sidebar-item {
+    padding: 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.sahib-sidebar-item:hover {
+    background-color: var(--background-modifier-hover);
+}
+
+.sahib-sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--background-modifier-border);
+    padding-bottom: 5px;
+}
+
+.sahib-sidebar-back {
+    background: none;
+    border: none;
+    padding: 5px;
+    cursor: pointer;
+    color: var(--text-accent);
+}
+
+.sahib-sidebar-ayah-item {
+    padding: 10px;
+    border-bottom: 1px solid var(--background-modifier-border);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.sahib-sidebar-ayah-item:hover {
+    background-color: var(--background-modifier-hover);
+}
+
+.sahib-sidebar-ar {
+    text-align: right;
+    font-size: 1.2em;
+    margin-bottom: 5px;
+}
+
+.sahib-sidebar-en {
+    font-size: 0.9em;
+    color: var(--text-muted);
+}
+
+.sahib-sidebar-ref {
+    text-align: right;
+    font-size: 0.8em;
+    font-weight: bold;
+    color: var(--text-accent);
+}
+
+.sahib-sidebar-search {
+    border: none !important;
+    padding: 0 !important;
+    margin-bottom: 15px !important;
+    display: block !important;
+    width: 100% !important;
+}
+
+.sahib-sidebar-search .setting-item-info {
+    display: none !important;
+}
+
+.sahib-sidebar-search .setting-item-control {
+    width: 100% !important;
+    display: block !important;
+}
+
+.sahib-sidebar-search .search-input-container {
+    width: 100% !important;
+    max-width: none !important;
+    display: flex !important;
+}
+
+.sahib-sidebar-search .search-input {
+    flex-grow: 1 !important;
+    width: 100% !important;
+}
+
+/* Mention Badge */
+.callout[data-callout="quran"] {
+    position: relative;
+}
+
+.sahib-mention-badge {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    min-width: 24px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+    border: 2px solid var(--background-primary);
+    transition: all 0.2s ease;
+}
+
+.sahib-mention-badge:hover {
+    transform: scale(1.15);
+    background-color: var(--interactive-accent-hover);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Inline Citation Styles */
+.sahib-inline-citation {
+    border-bottom: 1.5px dotted var(--text-accent);
+    cursor: pointer;
+    color: var(--text-normal);
+    transition: all 0.2s ease;
+    padding: 0 2px;
+}
+
+.sahib-inline-citation:hover {
+    background-color: var(--background-modifier-hover);
+    border-bottom: 1.5px solid var(--text-accent);
+    color: var(--text-accent);
+}
+
+/* Popover Styles */
+.sahib-popover {
+    position: fixed;
+    z-index: 1000;
+    background-color: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    max-width: 350px;
+    pointer-events: auto;
+    animation: sahib-popover-fadein 0.2s ease-out;
+}
+
+.sahib-popover-header {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--background-modifier-border);
+    font-size: 0.9em;
+}
+
+.sahib-popover-surah {
+    font-weight: bold;
+    color: var(--text-accent);
+}
+
+.sahib-popover-ref {
+    color: var(--text-muted);
+}
+
+.sahib-popover-ar {
+    font-size: 22px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    text-align: right;
+    color: var(--text-normal);
+}
+
+.sahib-popover-en {
+    font-size: 0.95em;
+    color: var(--text-muted);
+    font-style: italic;
+    line-height: 1.4;
+    margin-bottom: 12px;
+}
+
+.sahib-popover-footer {
+    padding-top: 8px;
+    border-top: 1px solid var(--background-modifier-border);
+    font-size: 0.8em;
+    color: var(--text-faint);
+    cursor: default;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.sahib-popover-mentions {
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.sahib-popover-mentions:hover {
+    color: var(--text-accent);
+}
+
+.sahib-reflect-btn {
+    /* mod-cta handles colors/border */
+    cursor: pointer;
+    font-size: 0.8em;
+    padding: 2px 12px;
+}
+
+.sahib-reflect-btn:hover {
+    /* mod-cta handles hover */
+}
+
+.sahib-popover-fadeout {
+    animation: sahib-popover-fadeout 0.2s ease-in forwards;
+}
+
+@keyframes sahib-popover-fadein {
+    from {
+        opacity: 0;
+        transform: translateY(4px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes sahib-popover-fadeout {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(4px) scale(0.98);
+    }
+}
