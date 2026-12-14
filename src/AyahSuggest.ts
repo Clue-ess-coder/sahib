@@ -29,6 +29,15 @@ export class AyahSuggest extends EditorSuggest<Ayah> {
 
         if (lastTrigger === -1) return null;
 
+        // Don't claim text that belongs to the Hadith trigger (e.g. "@@@" contains "@@")
+        const hadithTrigger = this.plugin.settings.hadithTrigger;
+        if (hadithTrigger) {
+            const lastHadith = sub.lastIndexOf(hadithTrigger);
+            if (lastHadith !== -1 && lastTrigger >= lastHadith && lastTrigger < lastHadith + hadithTrigger.length) {
+                return null;
+            }
+        }
+
         const query = sub.substring(lastTrigger + trigger.length);
 
         return {

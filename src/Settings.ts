@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, Setting, Notice } from 'obsidian';
 import SahibPlugin from './main';
+import { HADITH_COLLECTIONS } from './hadith_data';
 
 export interface SahibSettings {
     translationId: string;
@@ -10,6 +11,12 @@ export interface SahibSettings {
     arabicScript: string;
     arabicFont: string;
     reflectionsPath: string;
+    hadithTrigger: string;
+    hadithCollections: string[];
+    hadithCustomSlugs: string;
+    includeHadithTranslationByDefault: boolean;
+    includeHadithGrade: boolean;
+    includeHadithIsnad: boolean;
 }
 
 export const DEFAULT_SETTINGS: SahibSettings = {
@@ -20,7 +27,13 @@ export const DEFAULT_SETTINGS: SahibSettings = {
     citationTrigger: '@@',
     arabicScript: 'ara-quranuthmanienc',
     arabicFont: 'hafs_uthmanic_v14_full',
-    reflectionsPath: 'Reflections'
+    reflectionsPath: 'Reflections',
+    hadithTrigger: '/;',
+    hadithCollections: ['abudawud', 'nawawi40', 'riyad'],
+    hadithCustomSlugs: '',
+    includeHadithTranslationByDefault: true,
+    includeHadithGrade: true,
+    includeHadithIsnad: false
 };
 
 export const TRANSLATIONS = [
@@ -142,5 +155,101 @@ export class SahibSettingTab extends PluginSettingTab {
                     this.plugin.settings.citationTrigger = value;
                     await this.plugin.saveSettings();
                 }));
+
+        // ---------------------------------------------------------------
+        // Hadith
+        // ---------------------------------------------------------------
+        containerEl.createEl('h2', { text: 'Sahib Hadith Settings' });
+        containerEl.createEl('p', {
+            text: 'Hadith text, translations and grades come from Hadith Unlocked (hadithunlocked.com). ' +
+                'Each collection is downloaded once, using the site\'s own JSON download for that book, and cached in this plugin\'s data folder. ' +
+                'Cite a hadith by its key: (collection:number), e.g. (abudawud:2080).',
+            cls: 'setting-item-description'
+        });
+
+        new Setting(containerEl)
+            .setName('Hadith Citation Trigger')
+            .setDesc('Trigger for hadith search (e.g., /;). Type a key such as abudawud:2080, or search the English text. ' +
+                'Prefix the query with + (in-text), - (parenthetical), ~ (citation + Arabic callout) or = (full callout).')
+            .addText(text => text
+                .setPlaceholder('/;')
+                .setValue(this.plugin.settings.hadithTrigger)
+                .onChange(async (value) => {
+                    this.plugin.settings.hadithTrigger = value;
+                    await this.plugin.saveSettings();
+                }));
+
+        new Setting(containerEl)
+            .setName('Include Hadith Translation by Default')
+            .setDesc('When inserting a hadith callout, include the English translation?')
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.includeHadithTranslationByDefault)
+                .onChange(async (value) => {
+                    this.plugin.settings.includeHadithTranslationByDefault = value;
+                    await this.plugin.saveSettings();
+                }));
+
+        new Setting(containerEl)
+            .setName('Include Grade')
+            .setDesc('Add the grading shown by Hadith Unlocked (when the collection provides one) to callouts.')
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.includeHadithGrade)
+                .onChange(async (value) => {
+                    this.plugin.settings.includeHadithGrade = value;
+                    await this.plugin.saveSettings();
+                }));
+
+        new Setting(containerEl)
+            .setName('Include Isnad (chain of narrators)')
+            .setDesc('Add the chain of narrators to callouts. The Arabic chain goes before the Arabic text; the English chain goes on the last line.')
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.includeHadithIsnad)
+                .onChange(async (value) => {
+                    this.plugin.settings.includeHadithIsnad = value;
+                    await this.plugin.saveSettings();
+                }));
+
+        containerEl.createEl('h3', { text: 'Searchable collections' });
+        containerEl.createEl('p', {
+            text: 'Enabled collections are loaded at startup and included in text search. ' +
+                'Any collection can still be cited and looked up by key (e.g. /;bukhari:1); it is downloaded the first time it is needed.',
+            cls: 'setting-item-description'
+        });
+
+        HADITH_COLLECTIONS.forEach(collection => {
+            new Setting(containerEl)
+                .setName(collection.name)
+                .setDesc(`Key: ${collection.slug}  -  e.g. (${collection.slug}:1)`)
+                .addToggle(toggle => toggle
+                    .setValue(this.plugin.settings.hadithCollections.includes(collection.slug))
+                    .onChange(async (value) => {
+                        const enabled = new Set(this.plugin.settings.hadithCollections);
+                        if (value) enabled.add(collection.slug);
+                        else enabled.delete(collection.slug);
+                        this.plugin.settings.hadithCollections = Array.from(enabled);
+                        await this.plugin.saveSettings();
+
+                        if (value) {
+                            await this.plugin.ensureHadithCollection(collection.slug, true);
+                        }
+                    }));
+        });
+
+        new Setting(containerEl)
+            .setName('Additional collection keys')
+            .setDesc('Comma-separated Hadith Unlocked book keys (the part after hadithunlocked.com/ in a book\'s address) ' +
+                'to make citable and searchable. Applied when you leave this field; reload the plugin for Live Preview highlighting of new keys.')
+            .addText(text => {
+                text
+                    .setPlaceholder('comma-separated keys')
+                    .setValue(this.plugin.settings.hadithCustomSlugs)
+                    .onChange(async (value) => {
+                        this.plugin.settings.hadithCustomSlugs = value;
+                        await this.plugin.saveSettings();
+                    });
+                text.inputEl.addEventListener('blur', () => {
+                    void this.plugin.refreshHadithCollections();
+                });
+            });
     }
 }

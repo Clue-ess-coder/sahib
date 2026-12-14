@@ -1,6 +1,7 @@
 import { ItemView, WorkspaceLeaf, MarkdownView, Notice } from 'obsidian';
 import SahibPlugin from './main';
 import { QuranData } from './data_loader';
+import { ParsedCitation, createCitationRegex, parseCitation } from './citations';
 
 export const VIEW_TYPE_REFERENCES = "sahib-references-view";
 
@@ -19,7 +20,7 @@ export class ReferencesView extends ItemView {
     }
 
     getDisplayText() {
-        return "Quran References";
+        return "References";
     }
 
     getIcon() {
@@ -47,25 +48,20 @@ export class ReferencesView extends ItemView {
         const references = this.parseReferences(content);
 
         if (references.length === 0) {
-            container.createEl('div', { text: 'No Quran references found.', cls: 'sahib-no-references' });
+            container.createEl('div', { text: 'No Quran or Hadith references found.', cls: 'sahib-no-references' });
             return;
         }
 
         const listEl = container.createDiv({ cls: 'sahib-sidebar-list' });
 
         // Filter for unique references for the bibliography look
-        const uniqueRefs = Array.from(new Set(references.map(r => `${r.surah}:${r.ayah}`)))
-            .map(id => {
-                const [surah, ayah] = id.split(':').map(Number);
-                return { surah, ayah, raw: `(Q${surah}:${ayah})` };
-            });
+        const uniqueRefs = new Map<string, ParsedCitation>();
+        references.forEach(ref => {
+            if (!uniqueRefs.has(ref.key)) uniqueRefs.set(ref.key, ref);
+        });
 
         uniqueRefs.forEach(ref => {
-            const chapter = this.quranData.getChapters().find(c => c.id === ref.surah);
-            const surahName = chapter ? chapter.name : `Surah ${ref.surah}`;
-            const displayText = `${surahName} (Q${ref.surah}:${ref.ayah})`;
-
-            const item = listEl.createDiv({ cls: 'sahib-sidebar-item', text: displayText });
+            const item = listEl.createDiv({ cls: 'sahib-sidebar-item', text: this.describe(ref) });
             item.onClickEvent(() => {
                 const leaves = this.app.workspace.getLeavesOfType("markdown");
                 const leaf = leaves.find(l => (l.view as MarkdownView).file === activeFile);
@@ -89,27 +85,30 @@ export class ReferencesView extends ItemView {
         const copyBtn = footer.createEl('button', { text: 'Copy Bibliography', cls: 'mod-cta' });
         copyBtn.style.width = '100%';
         copyBtn.onClickEvent(() => {
-            const biblio = uniqueRefs.map(ref => {
-                const chapter = this.quranData.getChapters().find(c => c.id === ref.surah);
-                const surahName = chapter ? chapter.name : `Surah ${ref.surah}`;
-                return `${surahName} (Q${ref.surah}:${ref.ayah})`;
-            }).join('\n');
+            const biblio = Array.from(uniqueRefs.values()).map(ref => this.describe(ref)).join('\n');
             navigator.clipboard.writeText(biblio);
             new Notice('Copied to clipboard!');
         });
     }
 
-    parseReferences(content: string) {
-        // Regex to find (QX:Y) patterns
-        const regex = /\(Q(\d+):(\d+)\)/g;
-        const matches = [];
+    private describe(ref: ParsedCitation): string {
+        if (ref.type === 'quran') {
+            const chapter = this.quranData.getChapters().find(c => c.id === ref.surah);
+            const surahName = chapter ? chapter.name : `Surah ${ref.surah}`;
+            return `${surahName} (Q${ref.surah}:${ref.ayah})`;
+        }
+
+        const info = this.plugin.hadithData.getCollectionInfo(ref.collection);
+        return `${info ? info.name : ref.collection} (${ref.key})`;
+    }
+
+    parseReferences(content: string): ParsedCitation[] {
+        // Finds (QX:Y) and (collection:N) patterns
+        const regex = createCitationRegex(this.plugin.getCitationSlugs());
+        const matches: ParsedCitation[] = [];
         let match;
         while ((match = regex.exec(content)) !== null) {
-            matches.push({
-                surah: parseInt(match[1]),
-                ayah: parseInt(match[2]),
-                raw: match[0]
-            });
+            matches.push(parseCitation(match));
         }
         return matches;
     }

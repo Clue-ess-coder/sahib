@@ -357,3 +357,71 @@
         transform: translateY(4px) scale(0.98);
     }
 }
+
+/* ------------------------------------------------------------------ */
+/* Hadith                                                              */
+/* ------------------------------------------------------------------ */
+
+/* Hadith callout: > [!hadith] Sunan Abu Dawud (abudawud:2080) */
+.callout[data-callout="hadith"] {
+    --callout-color: 217, 119, 6;
+    /* Amber 600 */
+    --callout-icon: scroll-text;
+    border-left: 4px solid rgb(var(--callout-color));
+    background-color: rgba(var(--callout-color), 0.05);
+    position: relative;
+}
+
+.callout[data-callout="hadith"] .callout-title {
+    color: rgb(var(--callout-color));
+}
+
+/* Paragraph 1: Arabic text */
+.callout[data-callout="hadith"] .callout-content p:nth-of-type(1) {
+    font-size: 22px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+    direction: rtl;
+    text-align: right;
+}
+
+/* Paragraph 2: English translation */
+.callout[data-callout="hadith"] .callout-content p:nth-of-type(2) {
+    font-size: 0.95em;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+/* Paragraph 3: chain / grade */
+.callout[data-callout="hadith"] .callout-content p:nth-of-type(3) {
+    font-size: 0.8em;
+    line-height: 1.4;
+    color: var(--text-faint);
+}
+
+/* Hadith popover (hover on (abudawud:2080)) */
+.sahib-hadith-popover {
+    max-width: 440px;
+}
+
+.sahib-hadith-popover .sahib-popover-content {
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.sahib-hadith-popover .sahib-hadith-ar {
+    font-size: 20px;
+}
+
+.sahib-popover-grade {
+    font-size: 0.8em;
+    color: var(--text-faint);
+    margin-bottom: 12px;
+}
+
+/* Hadith suggestions */
+.sahib-suggestion-grade {
+    font-size: 0.75em;
+    color: var(--text-faint);
+    margin-bottom: 2px;
+}
